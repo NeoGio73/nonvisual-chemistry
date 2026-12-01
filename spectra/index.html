@@ -22,8 +22,19 @@
   #plot .cursor { stroke: var(--accent); stroke-width: 3; }
   #plot .region { fill: var(--accent); opacity: 0.12; }
   #cursorLine { font-variant-numeric: tabular-nums; margin: 0.4rem 0 0; }
-  .keys { margin: 0.4rem 0 0; padding-left: 1.2rem; }
-  .keys li { margin: 0.15rem 0; }
+  /* Wider page here, so the key table can sit beside the spectrum */
+  main { max-width: 76rem; }
+  .spec-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  @media (max-width: 960px) { .spec-grid { grid-template-columns: minmax(0, 1fr); } }
+  .spec-grid #stage { margin-top: 0; }
+  .keys-card { margin: 0; padding: 0.75rem 0.9rem; }
+  .keys-card h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .keys-table { font-size: 0.86rem; line-height: 1.4; }
+  .keys-table th, .keys-table td { padding: 0.3rem 0.4rem; vertical-align: top; }
+  .keys-table tbody th { font-weight: 600; }
+  .keys-card p { font-size: 0.86rem; margin: 0.6rem 0 0; }
+  /* Settings and the rest keep a comfortable reading width */
+  main > section.card, main > h2, main > p, main > footer { max-width: 46rem; }
   .sources li { margin: 0.3rem 0; }
 </style>
 </head>
@@ -63,26 +74,65 @@
   </section>
 
   <h2 id="specHead">Spectrum</h2>
-  <div id="stage" role="application" tabindex="0" aria-roledescription="spectrum"
-       aria-label="Spectrum. Arrow keys move, Enter reads, H lists the keys, Escape leaves."
-       aria-describedby="keysHelp">
-    <svg id="plot" viewBox="0 0 1000 300" aria-hidden="true" focusable="false"></svg>
-    <p id="cursorLine" aria-hidden="true">Cursor: 10.00 ppm. No signal.</p>
-  </div>
-  <div id="keysHelp">
-    <p><strong>Keys inside the spectrum</strong> (high shift is on the left, as on a printed spectrum):</p>
-    <ul class="keys">
-      <li><kbd>Left</kbd> / <kbd>Right</kbd>: move by 0.01 ppm; with <kbd>Shift</kbd>, by 0.1 ppm.</li>
-      <li><kbd>N</kbd> / <kbd>P</kbd>: jump to the next signal to the right / the previous signal to the left.</li>
-      <li><kbd>Enter</kbd>: read the signal under the cursor; press again for its assignment.</li>
-      <li><kbd>S</kbd>: spoken summary of the whole spectrum, from high to low shift.</li>
-      <li><kbd>O</kbd>: overview, a 3 s sweep that plays every signal at its pitch.</li>
-      <li><kbd>W</kbd>: where the cursor is. <kbd>T</kbd>: tone off or on. <kbd>H</kbd>: repeat these keys.</li>
-      <li><kbd>Home</kbd> / <kbd>End</kbd>: jump to 10 ppm / 0 ppm.</li>
-      <li><kbd>Escape</kbd>: leave the spectrum and return to the Start listening button.</li>
-    </ul>
-    <p class="muted">With a screen reader, <strong>Start listening</strong> moves focus into the spectrum, which
-      passes these keys straight to the page. <kbd>Tab</kbd> also leaves it.</p>
+  <div class="spec-grid">
+    <div>
+      <div id="stage" role="application" tabindex="0" aria-roledescription="spectrum"
+           aria-label="Spectrum. Arrow keys move, Enter reads, H lists the keys and buttons, Escape leaves."
+           aria-describedby="stageNote">
+        <svg id="plot" viewBox="0 0 1000 300" aria-hidden="true" focusable="false"></svg>
+        <p id="cursorLine" aria-hidden="true">Cursor: 10.00 ppm. No signal.</p>
+      </div>
+      <p id="stageNote" class="muted">High shift is on the left, as on a printed spectrum. <strong>Start
+        listening</strong> moves focus into the spectrum, which passes the keys in the table straight to the page,
+        also with a screen reader running. <kbd>Escape</kbd> or <kbd>Tab</kbd> leaves it.</p>
+    </div>
+
+    <section class="card keys-card" aria-labelledby="keysHead">
+      <h3 id="keysHead">Keys and controller buttons</h3>
+      <table class="keys-table">
+        <thead>
+          <tr><th scope="col">Action</th><th scope="col">Keyboard</th><th scope="col">Controller</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Move along the spectrum</th>
+              <td><kbd>Left</kbd> / <kbd>Right</kbd>: 0.01 ppm steps; with <kbd>Shift</kbd>, 0.1 ppm</td>
+              <td>Left stick, left or right; further from centre is faster</td></tr>
+          <tr><th scope="row">Next signal, to the right</th>
+              <td><kbd>N</kbd> or <kbd>Page Down</kbd></td>
+              <td>R1 (right shoulder button)</td></tr>
+          <tr><th scope="row">Previous signal, to the left</th>
+              <td><kbd>P</kbd> or <kbd>Page Up</kbd></td>
+              <td>L1 (left shoulder button)</td></tr>
+          <tr><th scope="row">Read the signal; again for its assignment</th>
+              <td><kbd>Enter</kbd> or <kbd>Space</kbd></td>
+              <td>Cross × (bottom face button), or pull R2 all the way</td></tr>
+          <tr><th scope="row">Summary of the whole spectrum</th>
+              <td><kbd>S</kbd></td>
+              <td>Square □ (left face button)</td></tr>
+          <tr><th scope="row">Overview, a 3 s sweep</th>
+              <td><kbd>O</kbd></td>
+              <td>Triangle △ (top face button)</td></tr>
+          <tr><th scope="row">Where is the cursor</th>
+              <td><kbd>W</kbd></td>
+              <td>Circle ○ (right face button)</td></tr>
+          <tr><th scope="row">Hear these keys and buttons</th>
+              <td><kbd>H</kbd></td>
+              <td>Options (small button right of the touchpad)</td></tr>
+          <tr><th scope="row">Tone off or on</th>
+              <td><kbd>T</kbd></td>
+              <td>None</td></tr>
+          <tr><th scope="row">Jump to 10 ppm / 0 ppm</th>
+              <td><kbd>Home</kbd> / <kbd>End</kbd></td>
+              <td>None</td></tr>
+          <tr><th scope="row">Leave the spectrum</th>
+              <td><kbd>Escape</kbd></td>
+              <td>None</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Felt on the controller: on entering a signal, 1 to 4 taps for a singlet to a quartet, one
+        irregular pattern for anything more complex; R2 stiffens with the number of hydrogens, felt when you
+        squeeze it partway.</p>
+    </section>
   </div>
 
   <h2 id="setHead">Settings</h2>
@@ -103,6 +153,15 @@
       <input type="range" id="volume" min="0" max="100" step="5" value="60">
     </p>
     <fieldset>
+      <legend>Tap speed (taps and clicks for multiplicity)</legend>
+      <p class="choice"><input type="radio" name="tapSpeed" id="speedSlow" value="slow"><label for="speedSlow">Slow:
+        110 ms taps, 250 to 450 ms apart (easiest to count)</label></p>
+      <p class="choice"><input type="radio" name="tapSpeed" id="speedMedium" value="medium"><label for="speedMedium">Medium:
+        90 ms taps, 160 to 340 ms apart</label></p>
+      <p class="choice"><input type="radio" name="tapSpeed" id="speedFast" value="fast"><label for="speedFast">Fast:
+        70 ms taps, 80 to 250 ms apart</label></p>
+    </fieldset>
+    <fieldset>
       <legend>Play the multiplicity taps as clicks</legend>
       <p class="choice"><input type="radio" name="clicks" id="clicksAlways" value="always"><label for="clicksAlways">Always,
         even with a controller (for demonstrations and screen sharing)</label></p>
@@ -120,12 +179,10 @@
   <section class="card" aria-labelledby="padHead">
     <p id="padStatus">No controller connected. Everything works from the keyboard.</p>
     <div class="row"><button type="button" id="connectBtn">Connect controller</button></div>
-    <p>With a DualSense: the left stick moves the cursor (further from centre is faster), <strong>L1</strong> /
-      <strong>R1</strong> jump between signals, <strong>Cross</strong> or a full <strong>R2</strong> pull reads,
-      <strong>Square</strong> gives the summary, <strong>Triangle</strong> the overview, <strong>Circle</strong>
-      where the cursor is, <strong>Options</strong> the keys. On entering a signal the controller taps 1 to 4
-      times for a singlet to a quartet, with wider gaps for larger J, and gives one irregular "complex" pattern for
-      anything else. R2 stiffens with the number of hydrogens. Without a controller, the taps play as clicks.</p>
+    <p>The controller buttons are listed in the <strong>Keys and controller buttons</strong> table beside the
+      spectrum. On entering a signal the controller taps 1 to 4 times for a singlet to a quartet, with wider gaps
+      for larger J, and gives one irregular "complex" pattern for anything else. R2 stiffens with the number of
+      hydrogens. Without a controller, the taps play as clicks.</p>
   </section>
 
   <h2 id="srcHead">Data sources</h2>
@@ -153,7 +210,7 @@
 
   /* ---------- Settings, kept in this browser only ---------- */
   const KEY = 'nvc.nmr';
-  const S = { route: 'voice', rate: 1, volume: 60, tone: true, reduced: false, unknown: false, mhz: 400, compound: 0, clicks: 'always' };
+  const S = { route: 'voice', rate: 1, volume: 60, tone: true, reduced: false, unknown: false, mhz: 400, compound: 0, clicks: 'always', tapSpeed: 'slow' };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage unavailable */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
   if (!(S.compound >= 0 && S.compound < DATA.length)) S.compound = 0;
@@ -256,15 +313,15 @@
   // Taps on the controller (felt) and, by the clicks setting, the same rhythm as clicks (heard).
   // Returns how long the clicks last in ms (0 when none are heard).
   function playPattern(sig) {
-    const p = NMR.tapPattern(sig);
+    const p = NMR.tapPattern(sig, S.tapSpeed);
     let times;
     if (p.complex) {
       if (hasHaptics()) DS.preset('flutter');
       times = [0, 80, 170, 255, 330];   // the same rhythm as the controller's flutter
     } else {
-      if (hasHaptics()) DS.tap(p.count, { offMs: p.gapMs });
+      if (hasHaptics()) DS.tap(p.count, { onMs: p.onMs, offMs: p.gapMs, strong: p.strong });
       times = [];
-      for (let i = 0; i < p.count; i++) times.push(i * (70 + p.gapMs));
+      for (let i = 0; i < p.count; i++) times.push(i * (p.onMs + p.gapMs));   // clicks land with the taps
     }
     return audibleClicks() ? Sound.clicks(times) : 0;
   }
@@ -341,6 +398,12 @@
     'N and P jump to the next and previous signal. Enter reads the signal; press it again for the assignment. ' +
     'S gives a summary. O plays an overview. W says where you are. T turns the tone off or on. ' +
     'Home and End jump to 10 and 0 ppm. Escape leaves the spectrum.';
+  const PAD_HELP = 'On the controller. The left stick moves; further from the centre is faster. ' +
+    'R1, the right shoulder button, jumps to the next signal; L1, the left shoulder button, to the previous one. ' +
+    'Cross, the bottom face button, reads the signal. Square, on the left, gives the summary. ' +
+    'Triangle, on top, plays the overview. Circle, on the right, says where you are. ' +
+    'Options, the small button right of the touchpad, repeats this help.';
+  function helpText() { return hasHaptics() ? HELP + ' ' + PAD_HELP : HELP; }
   // A 3 s sweep from 10 to 0 ppm: each signal sounds at its pitch, at its place in the sweep
   function overview() {
     const dur = 3000;
@@ -400,7 +463,7 @@
     else if (k === 's' || k === 'S') say(summaryText());
     else if (k === 'o' || k === 'O') overview();
     else if (k === 'w' || k === 'W') whereAmI();
-    else if (k === 'h' || k === 'H' || k === '?') say(HELP);
+    else if (k === 'h' || k === 'H' || k === '?') say(helpText());
     else if (k === 't' || k === 'T') { S.tone = !S.tone; $('toneOn').checked = S.tone; save(); updateVoice(); say(S.tone ? 'Tone on.' : 'Tone off.'); }
     else if (k === 'Escape') leave();
     else handled = false;
@@ -430,7 +493,7 @@
     else if (name === 'square') say(summaryText());
     else if (name === 'triangle') overview();
     else if (name === 'circle') whereAmI();
-    else if (name === 'options') say(HELP);
+    else if (name === 'options') say(helpText());
   });
   // Left stick: speed grows with deflection; a slow zone near the centre for creeping
   let lastT = performance.now();
@@ -447,6 +510,10 @@
   requestAnimationFrame(stickLoop);
 
   /* ---------- Settings wiring ---------- */
+  document.querySelectorAll('input[name="tapSpeed"]').forEach(r => {
+    r.checked = r.value === S.tapSpeed;
+    r.addEventListener('change', () => { if (r.checked) { S.tapSpeed = r.value; save(); } });
+  });
   document.querySelectorAll('input[name="clicks"]').forEach(r => {
     r.checked = r.value === S.clicks;
     r.addEventListener('change', () => { if (r.checked) { S.clicks = r.value; save(); } });

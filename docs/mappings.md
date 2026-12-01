@@ -6,7 +6,9 @@ change after eyes-closed testing. This file becomes a table in the paper.
 ## Controller basics (phase 0)
 
 The tap numbers come from the handoff (section 5). The reasons below are design intent, still to be
-confirmed in eyes-closed testing.
+confirmed in eyes-closed testing. After the first eyes-closed trial, the NMR page defaults to slower,
+firmer taps (see "Tap speed" below), and the controller test page's sliders cover 60–150 ms taps,
+80–600 ms gaps and 150–250 of 255 strength.
 
 | Item | Value | Reason |
 |---|---|---|
@@ -53,7 +55,8 @@ Resistance patterns (level per zone, start of pull → end):
 | Signal region | outer lines ± 0.02 ppm (± 0.06 ppm for a broad singlet) | Tap pattern belongs to the whole signal; at overlap, the nearer centre wins |
 | Missing J | lines drawn with a nominal 7 Hz spacing; J never spoken unless the source gives it | Keeps the signal's width realistic without inventing a reported value |
 | Multiplicity | 1–4 taps (or clicks) for singlet to quartet; one irregular "complex" pattern for anything else | Counting beyond four is unreliable; the spoken description carries the rest |
-| Tap gap vs. J | J 1 Hz → 80 ms, J 16 Hz → 250 ms, linear; nominal 7 Hz → 148 ms | Wider coupling, wider rhythm |
+| Tap speed | slow (default): 110 ms taps, 220 of 255, gaps 250–450 ms; medium: 90 ms, 210 of 255, gaps 160–340 ms; fast: 70 ms, 200 of 255, gaps 80–250 ms (the original handoff values) | First eyes-closed trial (2026-11-30): fast taps were felt but easy to miss for a new user |
+| Tap gap vs. J | within the chosen speed's range, J 1 Hz → shortest gap, J 16 Hz → longest, linear; nominal 7 Hz → 330 ms (slow), 232 ms (medium), 148 ms (fast) | Wider coupling, wider rhythm |
 | Clicks | played by default even with a controller connected (setting) | Demonstrations and screen sharing carry sound but not touch |
 | Order of output | clicks or earcon first, then speech, then the tone resumes; a new key press cuts off the previous output | One sound source at a time; nothing talks over anything else |
 | Readout | "4.10 ppm, quartet, 2 hydrogens" (+ "J … hertz" when known); second Enter gives the assignment | Shift, multiplicity, integration, coupling: the order chemists report them |

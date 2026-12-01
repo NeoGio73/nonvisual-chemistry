@@ -17,7 +17,14 @@
   const AXIS = { min: 0, max: 10 };            // ppm
   const PITCH = { lowHz: 220, highHz: 880 };    // 0 ppm → 220 Hz, 10 ppm → 880 Hz, exponential
   const LOUD = { min: 0.35, max: 1.0 };         // tone level for the smallest … largest signal
-  const GAP = { minMs: 80, maxMs: 250, minJ: 1, maxJ: 16 }; // tap gap vs. J (Hz)
+  const GAP = { minMs: 80, maxMs: 250, minJ: 1, maxJ: 16 }; // tap gap vs. J (Hz), at fast speed
+  // Tap speeds. Slow is the default: first eyes-closed trial (2026-11-30) found the fast
+  // (handoff) timing easy to miss for a new user. Gap still widens with J within each range.
+  const TAP_SPEEDS = {
+    slow:   { onMs: 110, minMs: 250, maxMs: 450, strong: 220 },
+    medium: { onMs: 90,  minMs: 160, maxMs: 340, strong: 210 },
+    fast:   { onMs: 70,  minMs: GAP.minMs, maxMs: GAP.maxMs, strong: 200 }
+  };
   const PAD_PPM = 0.02;                         // margin around a signal's outer lines
   // When the source gives no J, lines are drawn (and the signal's width set) with this nominal
   // spacing. It is never spoken: readouts include J only when the source gives it.
@@ -104,12 +111,13 @@
     return PITCH.lowHz * Math.pow(PITCH.highHz / PITCH.lowHz, x);
   }
 
-  function tapPattern(sig) {
+  function tapPattern(sig, speed) {
     const m = MULT[sig.mult] || MULT.m;
     if (m.taps === 'complex') return { complex: true };
+    const sp = TAP_SPEEDS[speed] || TAP_SPEEDS.slow;
     const J = sig.J && sig.J.length ? sig.J[0] : NOMINAL_J;
     const x = Math.max(0, Math.min(1, (J - GAP.minJ) / (GAP.maxJ - GAP.minJ)));
-    return { count: m.taps, gapMs: Math.round(GAP.minMs + x * (GAP.maxMs - GAP.minMs)) };
+    return { count: m.taps, onMs: sp.onMs, strong: sp.strong, gapMs: Math.round(sp.minMs + x * (sp.maxMs - sp.minMs)) };
   }
 
   // Spoken text --------------------------------------------------------------
@@ -145,5 +153,5 @@
     return ys;
   }
 
-  window.NMR = { AXIS, PITCH, LOUD, GAP, PAD_PPM, NOMINAL_J, MULT, lines, extent, prepare, signalAt, pitch, tapPattern, describe, summary, where, curve };
+  window.NMR = { AXIS, PITCH, LOUD, GAP, TAP_SPEEDS, PAD_PPM, NOMINAL_J, MULT, lines, extent, prepare, signalAt, pitch, tapPattern, describe, summary, where, curve };
 })();

@@ -48,19 +48,20 @@
       <button type="button" id="stopBtn">Stop vibration</button>
     </div>
     <p>
-      <label for="onMs">Tap length: <output id="onMsOut" for="onMs">70 ms</output></label><br>
-      <input type="range" id="onMs" min="60" max="80" step="5" value="70">
+      <label for="onMs">Tap length: <output id="onMsOut" for="onMs">110 ms</output></label><br>
+      <input type="range" id="onMs" min="60" max="150" step="10" value="110">
     </p>
     <p>
-      <label for="offMs">Gap between taps: <output id="offMsOut" for="offMs">120 ms</output></label><br>
-      <input type="range" id="offMs" min="80" max="250" step="10" value="120">
+      <label for="offMs">Gap between taps: <output id="offMsOut" for="offMs">330 ms</output></label><br>
+      <input type="range" id="offMs" min="80" max="600" step="10" value="330">
     </p>
     <p>
-      <label for="strength">Tap strength: <output id="strengthOut" for="strength">200 of 255</output></label><br>
-      <input type="range" id="strength" min="180" max="220" step="10" value="200">
+      <label for="strength">Tap strength: <output id="strengthOut" for="strength">220 of 255</output></label><br>
+      <input type="range" id="strength" min="150" max="250" step="10" value="220">
     </p>
-    <p class="muted">The gap range 80 to 250 ms is the range the NMR page will use for coupling
-      constants: a wider gap for a larger J. Try a few and note which counts are easiest to feel.</p>
+    <p class="muted">The NMR page's tap speeds use gaps from 80 ms (fast) to 450 ms (slow), wider for a
+      larger J. The slow setting starts at 110 ms taps, 330 ms apart. Try a few and note which counts are
+      easiest to feel.</p>
   </section>
 
   <h2 id="trigHead">Trigger resistance</h2>
@@ -133,7 +134,7 @@
 
   /* ---------- Settings, kept in this browser only ---------- */
   const KEY = 'nvc.controllerTest';
-  const settings = { onMs: 70, offMs: 120, strength: 200, reduced: false, announce: true, clicks: 'auto', volume: 60, pattern: 'off' };
+  const settings = { onMs: 110, offMs: 330, strength: 220, reduced: false, announce: true, clicks: 'auto', volume: 60, pattern: 'off' };
   try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage unavailable */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (e) { /* storage unavailable */ } }
 
