@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NMR by Ear</title>
+<meta name="description" content="Early sketch: read a ¹H NMR spectrum by ear and by keyboard, with spoken readouts, a tone that follows chemical shift, and optional controller taps.">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+  #stage {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  #stage:focus-visible, #stage.active { border-color: var(--accent); outline: 3px solid var(--focus); outline-offset: 3px; }
+  #plot { width: 100%; height: auto; display: block; }
+  #plot .trace { fill: none; stroke: var(--text); stroke-width: 1.5; }
+  #plot .axis { stroke: var(--muted); stroke-width: 1; }
+  #plot .tick { fill: var(--muted); font-size: 22px; }
+  #plot .cursor { stroke: var(--accent); stroke-width: 3; }
+  #plot .region { fill: var(--accent); opacity: 0.12; }
+  #cursorLine { font-variant-numeric: tabular-nums; margin: 0.4rem 0 0; }
+  .keys { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+  .keys li { margin: 0.15rem 0; }
+  .sources li { margin: 0.3rem 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the spectrum</a>
+<main id="main">
+  <p><a href="../index.html">Non-Visual Chemistry</a></p>
+  <h1>¹H NMR by ear: early sketch</h1>
+  <p class="lede">An early sketch for expert feedback. Move along a ¹H NMR spectrum with the keyboard: a tone
+    follows the chemical shift, and a spoken readout gives each signal's shift, multiplicity, number of hydrogens
+    and coupling constant.</p>
+  <p class="muted">Designed with expert review; user evaluation pending. Three practice spectra; more, an unknown
+    mode with answer checking, and session logging come next.</p>
+
+  <!-- Live regions: readouts (when routed to the screen reader) and short status changes -->
+  <div id="readout" class="visually-hidden" aria-live="polite"></div>
+  <div id="status" class="visually-hidden" role="status"></div>
+
+  <h2 id="chooseHead">Choose a spectrum</h2>
+  <section class="card" aria-labelledby="chooseHead">
+    <p>
+      <label for="compound">Practice spectrum</label><br>
+      <select id="compound"></select>
+    </p>
+    <p>
+      <label for="mhz">Spectrometer frequency</label><br>
+      <select id="mhz">
+        <option value="400">400 MHz</option>
+        <option value="60">60 MHz (benchtop, like the Spinsolve)</option>
+      </select>
+    </p>
+    <p class="choice"><input type="checkbox" id="unknown"><label for="unknown">Unknown mode: hide compound names and
+      assignments</label></p>
+    <div class="row">
+      <button class="primary" id="start" type="button">Start listening</button>
+    </div>
+  </section>
+
+  <h2 id="specHead">Spectrum</h2>
+  <div id="stage" role="application" tabindex="0" aria-roledescription="spectrum"
+       aria-label="Spectrum. Arrow keys move, Enter reads, H lists the keys, Escape leaves."
+       aria-describedby="keysHelp">
+    <svg id="plot" viewBox="0 0 1000 300" aria-hidden="true" focusable="false"></svg>
+    <p id="cursorLine" aria-hidden="true">Cursor: 10.00 ppm. No signal.</p>
+  </div>
+  <div id="keysHelp">
+    <p><strong>Keys inside the spectrum</strong> (high shift is on the left, as on a printed spectrum):</p>
+    <ul class="keys">
+      <li><kbd>Left</kbd> / <kbd>Right</kbd>: move by 0.01 ppm; with <kbd>Shift</kbd>, by 0.1 ppm.</li>
+      <li><kbd>N</kbd> / <kbd>P</kbd>: jump to the next signal to the right / the previous signal to the left.</li>
+      <li><kbd>Enter</kbd>: read the signal under the cursor; press again for its assignment.</li>
+      <li><kbd>S</kbd>: spoken summary of the whole spectrum, from high to low shift.</li>
+      <li><kbd>O</kbd>: overview, a 3 s sweep that plays every signal at its pitch.</li>
+      <li><kbd>W</kbd>: where the cursor is. <kbd>T</kbd>: tone off or on. <kbd>H</kbd>: repeat these keys.</li>
+      <li><kbd>Home</kbd> / <kbd>End</kbd>: jump to 10 ppm / 0 ppm.</li>
+      <li><kbd>Escape</kbd>: leave the spectrum and return to the Start listening button.</li>
+    </ul>
+    <p class="muted">With a screen reader, <strong>Start listening</strong> moves focus into the spectrum, which
+      passes these keys straight to the page. <kbd>Tab</kbd> also leaves it.</p>
+  </div>
+
+  <h2 id="setHead">Settings</h2>
+  <section class="card" aria-labelledby="setHead">
+    <fieldset>
+      <legend>Who speaks the readouts</legend>
+      <p class="choice"><input type="radio" name="route" id="routeVoice" value="voice"><label for="routeVoice">The
+        page's own voice (no screen reader needed)</label></p>
+      <p class="choice"><input type="radio" name="route" id="routeReader" value="reader"><label for="routeReader">My
+        screen reader</label></p>
+    </fieldset>
+    <p>
+      <label for="rate">Page voice speed: <output id="rateOut" for="rate">1.0 ×</output></label><br>
+      <input type="range" id="rate" min="0.6" max="2" step="0.1" value="1">
+    </p>
+    <p>
+      <label for="volume">Sound volume: <output id="volumeOut" for="volume">60 %</output></label><br>
+      <input type="range" id="volume" min="0" max="100" step="5" value="60">
+    </p>
+    <fieldset>
+      <legend>Play the multiplicity taps as clicks</legend>
+      <p class="choice"><input type="radio" name="clicks" id="clicksAlways" value="always"><label for="clicksAlways">Always,
+        even with a controller (for demonstrations and screen sharing)</label></p>
+      <p class="choice"><input type="radio" name="clicks" id="clicksAuto" value="auto"><label for="clicksAuto">Only when
+        no controller is connected</label></p>
+      <p class="choice"><input type="radio" name="clicks" id="clicksNever" value="never"><label for="clicksNever">Never</label></p>
+    </fieldset>
+    <p class="choice"><input type="checkbox" id="toneOn" checked><label for="toneOn">Play the tone under the
+      cursor</label></p>
+    <p class="choice"><input type="checkbox" id="reduced"><label for="reduced">Reduced haptics (controller at half
+      strength)</label></p>
+  </section>
+
+  <h2 id="padHead">Controller (optional)</h2>
+  <section class="card" aria-labelledby="padHead">
+    <p id="padStatus">No controller connected. Everything works from the keyboard.</p>
+    <div class="row"><button type="button" id="connectBtn">Connect controller</button></div>
+    <p>With a DualSense: the left stick moves the cursor (further from centre is faster), <strong>L1</strong> /
+      <strong>R1</strong> jump between signals, <strong>Cross</strong> or a full <strong>R2</strong> pull reads,
+      <strong>Square</strong> gives the summary, <strong>Triangle</strong> the overview, <strong>Circle</strong>
+      where the cursor is, <strong>Options</strong> the keys. On entering a signal the controller taps 1 to 4
+      times for a singlet to a quartet, with wider gaps for larger J, and gives one irregular "complex" pattern for
+      anything else. R2 stiffens with the number of hydrogens. Without a controller, the taps play as clicks.</p>
+  </section>
+
+  <h2 id="srcHead">Data sources</h2>
+  <section class="card" aria-labelledby="srcHead">
+    <ul class="sources" id="sources"></ul>
+    <p class="muted">Line shapes are drawn from these peak lists as first-order multiplets.</p>
+  </section>
+
+  <footer>
+    <p>Code under the MIT License; content under CC BY 4.0.</p>
+  </footer>
+</main>
+
+<script src="../shared/dualsense.js"></script>
+<script src="../shared/speech.js"></script>
+<script src="../shared/audio.js"></script>
+<script src="nmr-model.js"></script>
+<script src="data/practice.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const DS = window.DualSense, NMR = window.NMR;
+  const DATA = window.NMR_PRACTICE || [];
+
+  /* ---------- Settings, kept in this browser only ---------- */
+  const KEY = 'nvc.nmr';
+  const S = { route: 'voice', rate: 1, volume: 60, tone: true, reduced: false, unknown: false, mhz: 400, compound: 0, clicks: 'always' };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage unavailable */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+  if (!(S.compound >= 0 && S.compound < DATA.length)) S.compound = 0;
+
+  /* ---------- State ---------- */
+  const st = { ppm: 10, sigs: [], current: null, lastRead: null, active: false, sweepUntil: 0 };
+
+  /* ---------- Speech ---------- */
+  Speech.init({ live: $('readout'), status: $('status'), onSpeakingChange: () => updateVoice() });
+  Speech.settings.route = S.route;
+  Speech.settings.rate = S.rate;
+
+  /* ---------- One sound at a time ----------
+     Every action goes through perform(): first its sound effect (clicks, earcon or sweep), then
+     its spoken text, and only after both have finished does the cursor tone come back.
+     A new action cuts off whatever the previous one was still playing or saying. */
+  const out = { token: 0, fxUntil: 0, pending: false };
+  function perform(fxFn, text) {
+    const my = ++out.token;
+    out.pending = true;            // keeps the tone quiet while the old output is stopped
+    Speech.stop();
+    Sound.cancelFx();
+    Sound.silence();
+    const d = fxFn ? (fxFn() || 0) : 0;
+    out.fxUntil = performance.now() + d;
+    out.pending = !!text;
+    if (text) {
+      setTimeout(() => { if (my !== out.token) return; out.pending = false; Speech.say(text); }, d ? d + 120 : 0);
+    } else {
+      setTimeout(() => { if (my === out.token) updateVoice(); }, d + 30);
+    }
+  }
+  function say(text) { perform(null, text); }
+
+  /* ---------- Compound and spectrum ---------- */
+  function label(i) { return S.unknown ? 'Practice spectrum ' + (i + 1) : DATA[i].name; }
+  function fillCompounds() {
+    const sel = $('compound');
+    sel.innerHTML = '';
+    DATA.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = label(i); sel.appendChild(o); });
+    sel.value = S.compound;
+  }
+  function load() {
+    const c = DATA[S.compound];
+    st.sigs = NMR.prepare(c, S.mhz);
+    st.ppm = NMR.AXIS.max; st.current = null; st.lastRead = null;
+    drawPlot();
+    update(false);
+  }
+  function fillSources() {
+    const ul = $('sources');
+    ul.innerHTML = '';
+    if (S.unknown) {
+      // Record names would give the answer away
+      const li = document.createElement('li');
+      li.textContent = 'Sources are listed when unknown mode is off.';
+      ul.appendChild(li);
+      return;
+    }
+    DATA.forEach((c, i) => {
+      const li = document.createElement('li');
+      const src = c.source || {};
+      li.innerHTML = '<strong></strong>: ';
+      li.firstChild.textContent = label(i);
+      const txt = document.createTextNode((src.text || 'source not recorded') + ' ');
+      li.appendChild(txt);
+      if (src.url) { const a = document.createElement('a'); a.href = src.url; a.textContent = src.id || src.url; li.appendChild(a); }
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- Visual plot (hidden from screen readers; the stage speaks instead) ---------- */
+  const X = ppm => (NMR.AXIS.max - ppm) / (NMR.AXIS.max - NMR.AXIS.min) * 960 + 20;
+  function drawPlot() {
+    const svg = $('plot'), n = 2000;
+    const ys = NMR.curve(st.sigs, S.mhz, n);
+    const top = Math.max.apply(null, Array.from(ys)) || 1;
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const x = 20 + i / (n - 1) * 960, y = 250 - ys[i] / top * 220;
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    let regions = '';
+    st.sigs.forEach(s => { regions += '<rect class="region" x="' + X(s.region[1]).toFixed(1) + '" y="20" width="' + (X(s.region[0]) - X(s.region[1])).toFixed(1) + '" height="232"></rect>'; });
+    let ticks = '';
+    for (let p = 10; p >= 0; p--) ticks += '<text class="tick" x="' + X(p) + '" y="285" text-anchor="middle">' + p + '</text>';
+    svg.innerHTML = regions + '<line class="axis" x1="20" y1="252" x2="980" y2="252"></line>' + ticks +
+      '<text class="tick" x="500" y="22" text-anchor="middle">shift in ppm</text>' +
+      '<path class="trace" d="' + d + '"></path><line class="cursor" id="cursorMark" x1="0" y1="15" x2="0" y2="255"></line>';
+  }
+
+  /* ---------- Cursor, tone, taps ---------- */
+  function hasHaptics() { return DS.status === 'usb' || DS.status === 'bt' || DS.status === 'gamepad'; }
+  function updateVoice() {
+    if (!st.active || !S.tone || Speech.speaking || out.pending || performance.now() < out.fxUntil) { Sound.silence(); return; }
+    const s = st.current;
+    Sound.voice(NMR.pitch(st.ppm), s ? s.loudness : 0);
+  }
+  function audibleClicks() { return S.clicks === 'always' || (S.clicks === 'auto' && !hasHaptics()); }
+  // Taps on the controller (felt) and, by the clicks setting, the same rhythm as clicks (heard).
+  // Returns how long the clicks last in ms (0 when none are heard).
+  function playPattern(sig) {
+    const p = NMR.tapPattern(sig);
+    let times;
+    if (p.complex) {
+      if (hasHaptics()) DS.preset('flutter');
+      times = [0, 80, 170, 255, 330];   // the same rhythm as the controller's flutter
+    } else {
+      if (hasHaptics()) DS.tap(p.count, { offMs: p.gapMs });
+      times = [];
+      for (let i = 0; i < p.count; i++) times.push(i * (70 + p.gapMs));
+    }
+    return audibleClicks() ? Sound.clicks(times) : 0;
+  }
+  function edge() {
+    DS.preset('edge');
+    return Sound.earcon('edge');
+  }
+  function setResistance(sig) {
+    if (!DS.hasResistance) return;
+    if (!sig) { DS.setTrigger('r2', null); return; }
+    const maxH = Math.max.apply(null, st.sigs.map(s => s.nH));
+    const lv = Math.max(1, Math.round(8 * sig.nH / maxH));
+    DS.setTrigger('r2', new Array(DS.ZONES).fill(lv));
+  }
+  // feedback: play the tap pattern on entering a signal. text: speak this after the pattern.
+  function update(feedback, text) {
+    const sig = NMR.signalAt(st.sigs, st.ppm);
+    let acted = false;
+    if (sig !== st.current) {
+      st.current = sig;
+      st.lastRead = null;
+      if (feedback && sig) { perform(() => playPattern(sig), text || null); acted = true; }
+      if (feedback) setResistance(sig);
+    }
+    if (text && !acted) { perform(null, text); }
+    const mark = document.getElementById('cursorMark');
+    if (mark) { const x = X(st.ppm); mark.setAttribute('x1', x); mark.setAttribute('x2', x); }
+    $('cursorLine').textContent = 'Cursor: ' + st.ppm.toFixed(2) + ' ppm. ' + (sig ? 'On the ' + NMR.MULT[sig.mult].word + ' at ' + NMR.where(sig) + '.' : 'No signal.');
+    updateVoice();
+  }
+  function moveTo(ppm) {
+    const lo = NMR.AXIS.min, hi = NMR.AXIS.max;
+    if (ppm > hi || ppm < lo) {
+      if (st.ppm === (ppm > hi ? hi : lo)) { perform(edge, null); return; }
+    }
+    st.ppm = Math.round(Math.min(hi, Math.max(lo, ppm)) * 1000) / 1000;
+    update(true);
+  }
+  // "Next" runs left to right on a printed spectrum: from high to low shift
+  function jump(dir) {
+    const list = st.sigs;
+    let target = null;
+    if (dir > 0) target = list.find(s => s.shift < st.ppm - 0.0005);
+    else for (let i = list.length - 1; i >= 0; i--) if (list[i].shift > st.ppm + 0.0005) { target = list[i]; break; }
+    if (!target) { perform(edge, dir > 0 ? 'No more signals to the right.' : 'No more signals to the left.'); return; }
+    st.ppm = target.shift;
+    st.current = null;       // force the tap pattern for the signal we land on
+    update(true, NMR.describe(target));   // clicks first, then the readout
+    st.lastRead = target;
+  }
+
+  /* ---------- Readouts ---------- */
+  function readHere() {
+    const s = st.current;
+    if (!s) { say(st.ppm.toFixed(2) + ' ppm. No signal here.'); return; }
+    if (st.lastRead === s) {
+      if (S.unknown) say('Assignments are hidden in unknown mode.');
+      else say(s.assign ? 'Assignment: ' + s.assign + '.' : 'No assignment recorded for this signal.');
+      st.lastRead = null;
+      return;
+    }
+    say(NMR.describe(s));
+    st.lastRead = s;
+  }
+  function whereAmI() {
+    const s = st.current;
+    say(st.ppm.toFixed(2) + ' ppm. ' + (s ? 'On the ' + NMR.MULT[s.mult].word + ' at ' + NMR.where(s) + '.' : 'No signal here.'));
+  }
+  function summaryText() {
+    const c = DATA[S.compound];
+    return (S.unknown ? 'Practice spectrum ' + (S.compound + 1) : c.name) + ', ' + S.mhz + ' megahertz. ' + NMR.summary(st.sigs) + (c.note ? ' ' + c.note : '');
+  }
+  const HELP = 'Keys. Left and right arrows move along the spectrum, high shift on the left; hold Shift for bigger steps. ' +
+    'N and P jump to the next and previous signal. Enter reads the signal; press it again for the assignment. ' +
+    'S gives a summary. O plays an overview. W says where you are. T turns the tone off or on. ' +
+    'Home and End jump to 10 and 0 ppm. Escape leaves the spectrum.';
+  // A 3 s sweep from 10 to 0 ppm: each signal sounds at its pitch, at its place in the sweep
+  function overview() {
+    const dur = 3000;
+    perform(() => {
+      st.sigs.forEach(s => {
+        const start = (NMR.AXIS.max - s.region[1]) / (NMR.AXIS.max - NMR.AXIS.min) * dur;
+        const len = Math.max(150, (s.region[1] - s.region[0]) / (NMR.AXIS.max - NMR.AXIS.min) * dur);
+        Sound.blip(NMR.pitch(s.shift), start, len, s.loudness);
+      });
+      return dur + 100;
+    }, null);
+  }
+
+  /* ---------- Entering and leaving the spectrum ---------- */
+  function enter() {
+    Sound.unlock();
+    Sound.setVolume(S.volume / 100);
+    $('stage').focus();
+  }
+  $('start').addEventListener('click', enter);
+  $('stage').addEventListener('focus', () => {
+    Sound.unlock();
+    Sound.setVolume(S.volume / 100);
+    if (st.active) return;
+    st.active = true;
+    $('stage').classList.add('active');
+    out.pending = true;   // keep the hiss quiet until the welcome has been spoken
+    update(false);
+    perform(() => Sound.earcon('enter'),
+      (S.unknown ? 'Practice spectrum ' + (S.compound + 1) : DATA[S.compound].name) + ', ' + S.mhz + ' megahertz. ' +
+      st.sigs.length + ' signals. Cursor at ' + st.ppm.toFixed(2) + ' ppm. Press H for the keys.');
+  });
+  $('stage').addEventListener('blur', () => {
+    st.active = false;
+    $('stage').classList.remove('active');
+    Sound.silence();
+    DS.setTrigger('r2', null);
+  });
+  function leave() {
+    perform(() => Sound.earcon('leave'), null);
+    $('start').focus();
+    Speech.status('Left the spectrum.');
+  }
+
+  /* ---------- Keyboard inside the spectrum ---------- */
+  $('stage').addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, step = e.shiftKey ? 0.1 : 0.01;
+    let handled = true;
+    if (k === 'ArrowLeft') moveTo(st.ppm + step);
+    else if (k === 'ArrowRight') moveTo(st.ppm - step);
+    else if (k === 'Home') moveTo(NMR.AXIS.max);
+    else if (k === 'End') moveTo(NMR.AXIS.min);
+    else if (k === 'n' || k === 'N' || k === 'PageDown') jump(1);
+    else if (k === 'p' || k === 'P' || k === 'PageUp') jump(-1);
+    else if (k === 'Enter' || k === ' ') readHere();
+    else if (k === 's' || k === 'S') say(summaryText());
+    else if (k === 'o' || k === 'O') overview();
+    else if (k === 'w' || k === 'W') whereAmI();
+    else if (k === 'h' || k === 'H' || k === '?') say(HELP);
+    else if (k === 't' || k === 'T') { S.tone = !S.tone; $('toneOn').checked = S.tone; save(); updateVoice(); say(S.tone ? 'Tone on.' : 'Tone off.'); }
+    else if (k === 'Escape') leave();
+    else handled = false;
+    if (handled) e.preventDefault();
+  });
+
+  /* ---------- Controller ---------- */
+  const PAD_TEXT = {
+    none: 'No controller connected. Everything works from the keyboard.',
+    usb: 'Controller connected by USB cable: taps and trigger resistance on.',
+    bt: 'Controller connected by Bluetooth: taps and trigger resistance on.',
+    gamepad: 'A controller is detected without direct access: taps are weaker and the trigger cannot push back. Choose Connect controller for full feedback.',
+    unsupported: 'This browser cannot connect to the controller directly. Use Chrome or Edge. The keyboard works here.',
+    blocked: 'The browser blocked the controller connection.',
+    error: 'The controller could not be opened. Unplug it, plug it back in, and try again.'
+  };
+  DS.on('status', s => {
+    $('padStatus').textContent = PAD_TEXT[s] || PAD_TEXT.none;
+    if (s === 'usb' || s === 'bt') { Speech.status('Controller connected.'); DS.preset('connected'); }
+  });
+  $('connectBtn').addEventListener('click', () => DS.connect());
+  DS.on('button', (name, down) => {
+    if (!down || !st.active) return;
+    if (name === 'cross' || name === 'r2') readHere();
+    else if (name === 'l1') jump(-1);
+    else if (name === 'r1') jump(1);
+    else if (name === 'square') say(summaryText());
+    else if (name === 'triangle') overview();
+    else if (name === 'circle') whereAmI();
+    else if (name === 'options') say(HELP);
+  });
+  // Left stick: speed grows with deflection; a slow zone near the centre for creeping
+  let lastT = performance.now();
+  function stickLoop(t) {
+    const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
+    const x = DS.state.lx, a = Math.abs(x);
+    if (st.active && a > 0.12) {
+      const v = a < 0.6 ? 0.3 * (a - 0.12) / 0.48 : 0.3 + 2.7 * (a - 0.6) / 0.4; // ppm per second
+      const next = st.ppm - Math.sign(x) * v * dt;   // right on the stick = toward lower shift
+      if (next >= NMR.AXIS.min && next <= NMR.AXIS.max) { st.ppm = next; update(true); }
+    }
+    requestAnimationFrame(stickLoop);
+  }
+  requestAnimationFrame(stickLoop);
+
+  /* ---------- Settings wiring ---------- */
+  document.querySelectorAll('input[name="clicks"]').forEach(r => {
+    r.checked = r.value === S.clicks;
+    r.addEventListener('change', () => { if (r.checked) { S.clicks = r.value; save(); } });
+  });
+  document.querySelectorAll('input[name="route"]').forEach(r => {
+    r.checked = r.value === S.route;
+    r.addEventListener('change', () => { if (r.checked) { S.route = r.value; Speech.settings.route = S.route; save(); } });
+  });
+  function bindRange(id, outId, key, fmt, spoken, apply) {
+    const el = $(id); el.value = S[key];
+    const show = () => { $(outId).textContent = fmt(+el.value); el.setAttribute('aria-valuetext', spoken(+el.value)); };
+    show();
+    el.addEventListener('input', () => { S[key] = +el.value; show(); apply(); save(); });
+  }
+  bindRange('rate', 'rateOut', 'rate', v => v.toFixed(1) + ' ×', v => v.toFixed(1) + ' times normal speed', () => { Speech.settings.rate = S.rate; });
+  bindRange('volume', 'volumeOut', 'volume', v => v + ' %', v => v + ' percent', () => { Sound.setVolume(S.volume / 100); });
+  $('toneOn').checked = S.tone;
+  $('toneOn').addEventListener('change', e => { S.tone = e.target.checked; save(); updateVoice(); });
+  $('reduced').checked = S.reduced; DS.reducedHaptics = S.reduced;
+  $('reduced').addEventListener('change', e => { S.reduced = e.target.checked; DS.reducedHaptics = S.reduced; save(); });
+  $('unknown').checked = S.unknown;
+  $('unknown').addEventListener('change', e => { S.unknown = e.target.checked; save(); fillCompounds(); fillSources(); });
+  $('mhz').value = String(S.mhz);
+  $('mhz').addEventListener('change', e => { S.mhz = +e.target.value; save(); load(); });
+  $('compound').addEventListener('change', e => { S.compound = +e.target.value; save(); load(); });
+
+  if (!DATA.length) {
+    $('start').disabled = true;
+    Speech.status('No practice spectra are loaded.');
+    return;
+  }
+  fillCompounds();
+  fillSources();
+  load();
+})();
+</script>
+</body>
+</html>

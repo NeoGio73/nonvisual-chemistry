@@ -18,7 +18,9 @@ Built in this order:
 | IR by ear and hand | Same interaction on a 4000–400 cm⁻¹ axis; band shape by feel | Later |
 | Shape by touch | Probe around a central atom; one bump per bonded atom | Later |
 
-Phase 0 (this version): the shared controller driver and a [controller test page](controller-test.html).
+Available now: the shared controller driver, a [controller test page](controller-test.html), and an
+[early ¹H NMR sketch](spectra/index.html) with three practice spectra (provisional data, listed with
+sources on the page).
 
 Every page must be fully usable by keyboard and speech with a screen reader running (tested with
 NVDA in Chrome on Windows). The controller is an optional extra layer.

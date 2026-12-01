@@ -41,14 +41,25 @@ Resistance patterns (level per zone, start of pull → end):
 | Wall | 0 0 0 0 0 0 0 8 8 8 |
 | Bumps | 0 6 0 6 0 6 0 6 0 6 |
 
-## Planned (¹H NMR, next), *provisional*
+## ¹H NMR sketch (2026-11-30), *provisional*
 
-| Item | Value |
-|---|---|
-| Pitch | 0 ppm → 220 Hz, 10 ppm → 880 Hz, exponential (two octaves) |
-| Integration | carried by speech ("3 hydrogens"), the reliable channel |
-| Loudness | integrated area of the signal under the cursor, not peak height; a rough cue only |
-| Multiplicity | 1–4 taps for a singlet to a quartet; the complex pattern for anything else (dd, m …), with the spoken description |
-| Spectrum summary | spoken: number of signals, then each signal from high to low shift |
+| Item | Value | Reason |
+|---|---|---|
+| Axis | 10 ppm on the left to 0 ppm on the right | Matches printed spectra and how chemists describe them |
+| Pitch | 0 ppm → 220 Hz, 10 ppm → 880 Hz, exponential (two octaves) | Higher shift, higher pitch; equal ppm steps sound like equal musical steps |
+| Tone | triangle wave, one voice under the cursor | Clearer than a sine on laptop speakers and over screen sharing |
+| Loudness | 0.35 (smallest signal) to 1.0 (largest), in proportion to number of hydrogens | A rough cue only; integration is carried by speech |
+| Off-signal | faint low-passed noise | "Nothing here" is audible, so silence never means "broken" |
+| Signal region | outer lines ± 0.02 ppm (± 0.06 ppm for a broad singlet) | Tap pattern belongs to the whole signal; at overlap, the nearer centre wins |
+| Missing J | lines drawn with a nominal 7 Hz spacing; J never spoken unless the source gives it | Keeps the signal's width realistic without inventing a reported value |
+| Multiplicity | 1–4 taps (or clicks) for singlet to quartet; one irregular "complex" pattern for anything else | Counting beyond four is unreliable; the spoken description carries the rest |
+| Tap gap vs. J | J 1 Hz → 80 ms, J 16 Hz → 250 ms, linear; nominal 7 Hz → 148 ms | Wider coupling, wider rhythm |
+| Clicks | played by default even with a controller connected (setting) | Demonstrations and screen sharing carry sound but not touch |
+| Order of output | clicks or earcon first, then speech, then the tone resumes; a new key press cuts off the previous output | One sound source at a time; nothing talks over anything else |
+| Readout | "4.10 ppm, quartet, 2 hydrogens" (+ "J … hertz" when known); second Enter gives the assignment | Shift, multiplicity, integration, coupling: the order chemists report them |
+| Summary | number of signals and total hydrogens, then each signal from high to low shift | An overview before exploring |
+| Overview sweep | 3 s from 10 to 0 ppm; each signal a tone at its pitch and place | How many signals, and roughly where, in one listen |
+| Speech route | page voice (Web Speech) or the user's screen reader (live region) | Avoids two voices talking at once for screen reader users |
+| R2 resistance | level 1–8 of 8 in proportion to hydrogens, while on a signal | A felt cue for integration (controller only) |
 | Tap gap vs. J | larger J → wider gap, within 80–250 ms |
 | R2 resistance | stiffens in proportion to the area of the signal under the cursor |
