@@ -16,7 +16,7 @@ firmer taps (see "Tap speed" below), and the controller test page's sliders cove
 | Tap: light (right) motor | 90 of 255 | Adds a sharper edge to each tap |
 | Tap length | 70 ms (range 60–80 ms) | Shortest pulse the motors reliably spin up for |
 | Gap between taps | 120 ms default (range 80–250 ms) | Below about 80 ms, taps fuse into one buzz; the upper end leaves room to encode J (phase 2) |
-| Complex pattern (flutter) | 30–55 ms pulses with 30–55 ms gaps, irregular, 400 ms in total | Too fast and uneven to count, so it reads as "complex", not as a number |
+| Complex pattern (flutter) | 5 pulses of 30–50 ms with 30–55 ms gaps, irregular, 410 ms in total | Too fast and uneven to count, so it reads as "complex", not as a number |
 | Connected signal | 2 taps, 60 ms on, 90 ms off, 180 of 255 | Confirms connection without sound |
 | Edge signal | 150 ms buzz, 120 of 255 heavy, 200 of 255 light | End of an axis; lighter and buzzier than a tap so it is not counted |
 | Error signal | 300 ms buzz, 230 of 255 on both motors | Clearly different from any count |
